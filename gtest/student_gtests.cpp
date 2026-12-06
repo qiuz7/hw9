@@ -1,26 +1,41 @@
-// ------------------------- Your tests - student_gtests.cpp ----------------------------- //
-// Your own GoogleTest suite for SetList. It is graded: the autograder runs it against a correct
-// SetList and against several with one bug each. A test is worth something only when it passes
-// on the correct SetList and fails on a broken one, so a test that always fails (or that tests
-// nothing) earns nothing.
-//
-// Two examples are given. Add tests of your own for contains, for inserting a value twice, for
-// what insert returns, for iterating, and for a SetList of something other than int.
-// --------------------------------------------------------------------------------------- //
 
-#include <gtest/gtest.h>
 
-#include "set_list.hpp"
+    auto current = values.begin();
+    ASSERT_TRUE(current != values.end());
+    EXPECT_EQ(*current, 20);
 
-TEST(SetListTests, NewSetContainsNothing) {
-    SetList<int> s;
-    EXPECT_FALSE(s.contains(1));
+    auto previous = current++;
+    ASSERT_TRUE(previous != values.end());
+    EXPECT_EQ(*previous, 20);
+    ASSERT_TRUE(current != values.end());
+    EXPECT_EQ(*current, 10);
+
+    auto& advanced = ++current;
+    EXPECT_EQ(&advanced, &current);
+    ASSERT_TRUE(current != values.end());
+    EXPECT_EQ(*current, 30);
+
+    ++current;
+    EXPECT_TRUE(current == values.end());
 }
 
-TEST(SetListTests, InsertedValuesAreFound) {
-    SetList<int> s;
-    s.insert(4);
-    EXPECT_TRUE(s.contains(4));
-}
+TEST(StudentSetListTests, SupportsStringsIncludingAnEmptyString) {
+    SetList<std::string> words;
+    words.insert("pear");
+    words.insert("");
+    words.insert("apple");
+    words.insert("");
 
-// ADD YOUR TESTS HERE:
+    EXPECT_TRUE(words.contains("apple"));
+    EXPECT_TRUE(words.contains(""));
+    EXPECT_TRUE(words.contains("pear"));
+    EXPECT_FALSE(words.contains("banana"));
+
+    std::vector<std::string> seen;
+    for (const std::string& word : words) {
+        ASSERT_LT(seen.size(), 3u);
+        seen.push_back(word);
+    }
+
+    EXPECT_EQ(seen, (std::vector<std::string>{"apple", "", "pear"}));
+}
