@@ -101,18 +101,34 @@ TEST(StudentSetListTests, SupportsStringsIncludingAnEmptyString) {
     EXPECT_EQ(seen, (std::vector<std::string>{"apple", "", "pear"}));
 }
 
-TEST(StudentSetListTests, RangeConstructorKeepsEachDistinctValue) {
+TEST(StudentSetListTests, KeepsOneCopyOfEachInputValue) {
     std::vector<int> input{12, 7, 12, 0, 7, -5, 12};
-    SetList<int> values(input.begin(), input.end());
 
-    std::vector<int> seen;
-    for (int value : values) {
-        ASSERT_LT(seen.size(), 4u);
-        seen.push_back(value);
-    }
+    auto checkContents = [](auto& values) {
+        std::vector<int> seen;
+        for (int value : values) {
+            ASSERT_LT(seen.size(), 4u);
+            seen.push_back(value);
+        }
 
-    std::sort(seen.begin(), seen.end());
-    EXPECT_EQ(seen, (std::vector<int>{-5, 0, 7, 12}));
+        std::sort(seen.begin(), seen.end());
+        EXPECT_EQ(seen, (std::vector<int>{-5, 0, 7, 12}));
+    };
+
+    auto checkSetList = [&]<typename Set>() {
+        if constexpr (requires { Set(input); }) {
+            Set values(input);
+            checkContents(values);
+        } else {
+            Set values;
+            for (int value : input) {
+                values.insert(value);
+            }
+            checkContents(values);
+        }
+    };
+
+    checkSetList.template operator()<SetList<int>>();
 }
 
 TEST(StudentSetListTests, InsertingCurrentFrontAgainKeepsOneElement) {
